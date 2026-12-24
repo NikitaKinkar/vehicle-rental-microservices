@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Payment Checkout</h1>
+    <p>Complete payment for your booking and keep track of receipts.</p>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <form th:action="@{/checkout}" method="post" class="checkout-grid">
+    <div class="card">
+      <div class="card-head">
+        <h2>Payment Details</h2>
+        <span class="badge badge-success">Secure Checkout</span>
+      </div>
+      <div class="card-body">
+        <label style="display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:8px;">Payment Method</label>
+        <div class="pay-methods">
+          <div class="pay-method active">UPI / QR</div>
+          <div class="pay-method">Credit / Debit Card</div>
+          <div class="pay-method">Net Banking</div>
+        </div>
+
+        <div class="form-group">
+          <label for="checkoutBookingId">Select Booking</label>
+          <select id="checkoutBookingId" name="bookingId" class="form-control" required>
+            <option value="">Select booking...</option>
+            <option th:each="b : ${bookings}" th:value="${b.id}"
+                    th:selected="${b.id == paymentForm.bookingId}"
+                    th:text="${'Booking ' + b.id + ' — ' + (vehicleMap[b.vehicleId] != null ? vehicleMap[b.vehicleId].vehiclename : 'Vehicle ' + b.vehicleId) + ' (' + b.durationDays + 'd)'}">Booking</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="checkoutCustomerId">Customer Account</label>
+          <select id="checkoutCustomerId" name="customerId" class="form-control" required>
+            <option value="">Select customer...</option>
+            <option th:each="c : ${customers}" th:value="${c.id}"
+                    th:selected="${c.id == paymentForm.customerId}"
+                    th:text="${c.name + ' (' + c.email + ')'}">Customer</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="checkoutAmount">Amount (₹)</label>
+            <input id="checkoutAmount" type="number" min="1" name="amount" class="form-control"
+                   th:value="${paymentForm.amount > 0 ? paymentForm.amount : ''}" placeholder="e.g., 3000" required>
+          </div>
+          <div class="form-group">
+            <label for="paymentDate">Payment Date</label>
+            <input id="paymentDate" type="date" name="paymentDate" class="form-control" th:value="${paymentForm.paymentDate}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payStatus">Payment Status</label>
+          <select id="payStatus" name="status" class="form-control">
+            <option value="PAID" th:selected="${paymentForm.status == 'PAID'}">Pay Now (PAID)</option>
+            <option value="PENDING" th:selected="${paymentForm.status == 'PENDING'}">Pay Later (PENDING)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="position:sticky; top:96px;">
+      <div class="card-head">
+        <h2>Order Overview</h2>
+      </div>
+      <div class="card-body">
+        <div th:if="${selectedBooking != null}">
+          <div class="summary-row">
+            <span>Booking Reference</span>
+            <strong th:text="${selectedBooking.id}">1</strong>
+          </div>
+          <div class="summary-row">
+            <span>Vehicle</span>
+            <strong th:text="${vehicleMap[selectedBooking.vehicleId] != null ? vehicleMap[selectedBooking.vehicleId].vehiclename + ' ' + vehicleMap[selectedBooking.vehicleId].model : 'Vehicle ' + selectedBooking.vehicleId}">Car</strong>
+          </div>
+          <div class="summary-row">
+            <span>Customer</span>
+            <strong th:text="${customerMap[selectedBooking.customerId] != null ? customerMap[selectedBooking.customerId].name : 'Customer ' + selectedBooking.customerId}">Customer</strong>
+          </div>
+          <div class="summary-row">
+            <span>Duration</span>
+            <strong th:text="${selectedBooking.durationDays} + ' day(s)'">2 days</strong>
+          </div>
+          <div class="summary-total" th:if="${suggestedAmount > 0}">
+            <span class="label">Suggested Total</span>
+            <span class="value" th:text="${'₹' + #numbers.formatInteger(suggestedAmount, 1, 'COMMA')}">₹0</span>
+          </div>
+        </div>
+        <p th:if="${selectedBooking == null}" style="color:#8492a6; font-size:13.5px; margin-bottom:14px;">
+          Choose a booking and customer on the left, enter the amount, and complete your payment.
+        </p>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:18px;">
+          Complete Payment &rarr;
+        </button>
+        <a th:href="@{/my-bookings}" class="btn btn-ghost btn-block" style="margin-top:10px;">
+          View My Trips &amp; Receipts
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

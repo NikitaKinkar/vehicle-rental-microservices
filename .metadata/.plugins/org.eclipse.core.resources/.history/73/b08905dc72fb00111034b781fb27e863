@@ -1,0 +1,73 @@
+package com.example.demo.controller;
+
+import java.time.LocalDate;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.client.BookingClient;
+import com.example.demo.client.CustomerClient;
+import com.example.demo.client.TripClient;
+import com.example.demo.model.FeedBack;
+import com.example.demo.service.FeedBackService;
+
+@RestController
+@RequestMapping("/feedback")
+public class FeedBackController {
+
+	private final FeedBackService feedBackService;
+	private final CustomerClient customerClient;
+	private final BookingClient bookingClient;
+	private final TripClient tripClient;
+	
+	public FeedBackController(FeedBackService feedBackService, CustomerClient customerClient,
+			BookingClient bookingClient, TripClient tripClient) {
+		super();
+		this.feedBackService = feedBackService;
+		this.customerClient = customerClient;
+		this.bookingClient = bookingClient;
+		this.tripClient = tripClient;
+	}
+	
+	@PostMapping
+	public ResponseEntity<FeedBack> createFeedBack(@RequestParam("customerId") int customerId,
+			@RequestParam("bookingId") int bookingId , @RequestParam("tripId") int tripId,
+			@RequestParam("comments") String comments,
+			@RequestParam("ratingScores") int ratingScores)
+	{
+		try {
+			customerClient.getCustomerById(customerId);
+		}
+		catch(Exception e) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		try {
+			bookingClient.getBookingById(bookingId);
+		}
+		catch(Exception e) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		try {
+			tripClient.getTripById(tripId);
+		}
+		catch(Exception e) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		FeedBack feedback = new FeedBack();
+		feedback.setBookingId(bookingId);
+		feedback.setCustomerId(customerId);
+		feedback.setTripId(tripId);
+		feedback.setRatingScore(ratingScores);
+		feedback.setComments(comments);
+		feedback.setFeedbackDate(LocalDate.now());
+		
+		FeedBack feed = feedBackService.createFeedBack(feedback);
+		return ResponseEntity.status(201).build();
+	}
+}

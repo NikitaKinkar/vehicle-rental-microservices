@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Top Dark Navbar -->
+<header class="navbar" th:fragment="navbar(activeNav)">
+  <div class="container nav-inner">
+    <a class="brand" th:href="${currentUser != null} ? @{/dashboard} : @{/login}">
+      <span class="brand-mark">VR</span>
+      <span>Vehicle<span class="accent">Rental</span></span>
+    </a>
+
+    <ul class="nav-menu" th:if="${currentUser != null}">
+      <li><a th:href="@{/dashboard}" th:classappend="${activeNav == 'dashboard'} ? 'active'">Dashboard</a></li>
+      <li><a th:href="@{/fleet}" th:classappend="${activeNav == 'fleet'} ? 'active'">Fleet</a></li>
+      <li><a th:href="@{/book}" th:classappend="${activeNav == 'book'} ? 'active'">Book</a></li>
+      <li><a th:href="@{/checkout}" th:classappend="${activeNav == 'payments'} ? 'active'">Payments</a></li>
+      <li><a th:href="@{/my-bookings}" th:classappend="${activeNav == 'bookings'} ? 'active'">My Trips</a></li>
+      <li><a th:href="@{/reviews}" th:classappend="${activeNav == 'reviews'} ? 'active'">Reviews</a></li>
+      <li><a th:href="@{/admin}" th:classappend="${activeNav == 'admin'} ? 'active'">Admin</a></li>
+    </ul>
+
+    <div class="nav-actions" th:if="${currentUser == null}">
+      <a class="btn btn-ghost btn-sm" th:href="@{/login}">Sign In</a>
+      <a class="btn btn-primary btn-sm" th:href="@{/register}">Register</a>
+    </div>
+
+    <div class="nav-actions" th:if="${currentUser != null}">
+      <a class="user-pill" th:href="@{/my-bookings}">
+        <span class="avatar" th:text="${#strings.substring(currentUser.name, 0, 1)}">U</span>
+        <span th:text="${currentUser.name}">User</span>
+      </a>
+      <form th:action="@{/logout}" method="post" style="margin:0;">
+        <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<!-- Flash Alerts -->
+<div class="container toast-wrap" th:fragment="alerts"
+     th:if="${success != null or error != null}">
+  <div class="alert alert-success" th:if="${success}">
+    <span th:text="${success}">Success</span>
+  </div>
+  <div class="alert alert-error" th:if="${error}">
+    <span th:text="${error}">Error</span>
+  </div>
+</div>
+
+<!-- Offline Car Silhouette Graphic -->
+<svg th:fragment="carSvg" viewBox="0 0 320 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="160" cy="96" rx="128" ry="8" fill="rgba(0,0,0,0.55)"/>
+  <path d="M36 74 L48 56 C55 46 68 42 84 40 L118 22 C132 15 152 13 178 14 L218 18 C236 20 250 30 260 44 L286 50 C296 53 300 62 298 73 L294 78 L38 78 Z"
+        fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1.4"/>
+  <path d="M96 42 L124 26 C135 20 152 19 175 20 L211 23 C224 25 235 33 243 43 Z"
+        fill="#0b0f18" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <path d="M164 20 L161 43" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <path d="M276 54 L295 57 L292 64 L274 61 Z" fill="#fbbf24"/>
+  <path d="M38 62 L52 60 L50 67 L37 68 Z" fill="#f43f5e"/>
+  <circle cx="92" cy="79" r="21" fill="#090c12" stroke="#334155" stroke-width="2.5"/>
+  <circle cx="92" cy="79" r="11" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="92" cy="79" r="4" fill="#e2e8f0"/>
+  <circle cx="242" cy="79" r="21" fill="#090c12" stroke="#334155" stroke-width="2.5"/>
+  <circle cx="242" cy="79" r="11" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="242" cy="79" r="4" fill="#e2e8f0"/>
+  <defs>
+    <linearGradient id="bodyGrad" x1="36" y1="14" x2="298" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Footer -->
+<footer class="footer" th:fragment="footer">
+  <div class="container footer-inner">
+    <div>
+      <strong style="color:#f8fafc;">Vehicle<span style="color:#f59e0b;">Rental</span></strong>
+      &nbsp;&middot;&nbsp; Smart Vehicle Rental &amp; Booking Platform
+    </div>
+    <div class="footer-links">
+      <a th:href="@{/dashboard}">Dashboard</a>
+      <a th:href="@{/fleet}">Fleet</a>
+      <a th:href="@{/book}">Book</a>
+      <a th:href="@{/checkout}">Payments</a>
+      <a th:href="@{/reviews}">Reviews</a>
+      <a th:href="@{/admin}">Admin</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

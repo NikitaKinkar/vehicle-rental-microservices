@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<div class="auth-shell">
+  <div class="auth-visual">
+    <div class="eyebrow" style="width:fit-content;">VehicleRental</div>
+    <h2>Create your account in seconds.</h2>
+    <p>Register once to explore our fleet, reserve rides instantly, track payments, and rate your trips.</p>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h1>Create account</h1>
+      <p class="sub">Sign up to enter your VehicleRental dashboard.</p>
+
+      <div class="alert alert-error" th:if="${error}">
+        <span th:text="${error}">Error</span>
+      </div>
+
+      <form th:action="@{/register}" th:object="${customerForm}" method="post">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input id="regName" type="text" class="form-control" th:field="*{name}" placeholder="e.g., Abhi Sharma" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input id="regEmail" type="email" class="form-control" th:field="*{email}" placeholder="e.g., abhi@gmail.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regMobile">Mobile Number (digits)</label>
+          <input id="regMobile" type="number" min="1" max="2147483647" class="form-control" th:field="*{mobile}" placeholder="e.g., 987654321" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">
+          Register &amp; Open Dashboard &rarr;
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Already registered? <a th:href="@{/login}">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

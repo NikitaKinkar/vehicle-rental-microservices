@@ -1,0 +1,40 @@
+package com.example.demo.service.impl;
+
+import java.util.List;
+
+import com.example.demo.model.Driver;
+import com.example.demo.service.DriverService;
+
+public class DriverServiceImpl implements DriverService {
+
+	@Override
+	public Driver addDriver(Driver driver) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Driver getDriverById(int id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Driver updateDriver(Driver driver) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public int deleteDriver(int id) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Driver> getAllDriver() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

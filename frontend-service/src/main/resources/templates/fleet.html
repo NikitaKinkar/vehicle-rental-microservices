@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fleet Showroom — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Our Fleet Showroom</h1>
+    <p>Filter by vehicle category, compare daily pricing, and reserve instantly.</p>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <div class="filter-bar">
+    <div class="pill-group">
+      <a class="filter-pill" th:href="@{/fleet(type='ALL',q=${searchQuery})}"
+         th:classappend="${selectedType == 'ALL'} ? 'active'">All Vehicles</a>
+      <a class="filter-pill" th:each="t : ${vehicleTypes}"
+         th:href="@{/fleet(type=${t},q=${searchQuery})}"
+         th:classappend="${#strings.equalsIgnoreCase(selectedType, t)} ? 'active'"
+         th:text="${t}">SUV</a>
+    </div>
+
+    <form th:action="@{/fleet}" method="get" style="display:flex; gap:8px; align-items:center;">
+      <input type="hidden" name="type" th:value="${selectedType}">
+      <input type="text" name="q" class="search-input" th:value="${searchQuery}" placeholder="Search brand, model, type...">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+
+  <div class="fleet-grid" th:if="${!vehicles.isEmpty()}">
+    <div class="car-card" th:each="v : ${vehicles}">
+      <div class="car-visual"
+           th:classappend="${#strings.containsIgnoreCase(v.type, 'suv') ? 'type-suv' : (#strings.containsIgnoreCase(v.type, 'lux') ? 'type-luxury' : (#strings.containsIgnoreCase(v.type, 'truck') ? 'type-truck' : ''))}">
+        <span class="car-type-badge" th:text="${v.type}">SUV</span>
+        <span class="car-avail">Ready Now</span>
+        <svg th:replace="~{fragments/layout :: carSvg}"></svg>
+      </div>
+      <div class="car-body">
+        <div class="car-title" th:text="${v.vehiclename}">Vehicle</div>
+        <div class="car-model" th:text="${v.model}">Model</div>
+        <div class="car-meta">
+          <span class="chip" th:text="${'ID ' + v.id}">ID 1</span>
+          <span class="chip">Free Cancellation</span>
+          <span class="chip">24/7 Support</span>
+        </div>
+        <div class="car-foot">
+          <div class="price">
+            <span class="amt" th:text="'₹' + ${#numbers.formatInteger(v.dailyfee, 1, 'COMMA')}">₹1,500</span>
+            <span class="unit"> / day</span>
+          </div>
+          <a class="btn btn-primary btn-sm" th:href="@{/book(vehicleId=${v.id})}">Book Now &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" th:if="${vehicles.isEmpty()}">
+    <div class="empty-state">
+      <h3>No matching vehicles found</h3>
+      <p>Try clearing your filter or add vehicles from the Admin Console.</p>
+      <div style="margin-top:14px; display:flex; gap:10px; justify-content:center;">
+        <a class="btn btn-ghost btn-sm" th:href="@{/fleet}">Show All</a>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin(tab='vehicles')}">Add Vehicles</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

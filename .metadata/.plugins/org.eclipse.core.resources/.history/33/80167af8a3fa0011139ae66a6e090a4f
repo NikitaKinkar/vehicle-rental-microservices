@@ -1,0 +1,30 @@
+package com.example.demo.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.model.Driver;
+import com.example.demo.service.DriverService;
+
+@RestController
+@RequestMapping("/driver")
+public class DriverController {
+
+	private final DriverService driverService;
+
+	public DriverController(DriverService driverService) {
+		super();
+		this.driverService = driverService;
+	}
+	
+	@PostMapping
+	public ResponseEntity<Driver> addDriver(@RequestBody Driver driver)
+	{
+		Driver dri = driverService.addDriver(driver);
+		return new ResponseEntity<>(dri,HttpStatus.CREATED);
+	}
+}

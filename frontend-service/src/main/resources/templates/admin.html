@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Admin Panel</h1>
+    <p>Manage customers, vehicles, drivers, bookings, payments, trips, and reviews.</p>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <!-- Tab Bar -->
+  <div class="admin-tabs">
+    <a class="admin-tab" th:href="@{/admin(tab='overview')}" th:classappend="${tab == 'overview'} ? 'active'">Overview</a>
+    <a class="admin-tab" th:href="@{/admin(tab='customers')}" th:classappend="${tab == 'customers'} ? 'active'" th:text="${'Customers (' + customerCount + ')'}">Customers</a>
+    <a class="admin-tab" th:href="@{/admin(tab='vehicles')}" th:classappend="${tab == 'vehicles'} ? 'active'" th:text="${'Vehicles (' + vehicleCount + ')'}">Vehicles</a>
+    <a class="admin-tab" th:href="@{/admin(tab='drivers')}" th:classappend="${tab == 'drivers'} ? 'active'" th:text="${'Drivers (' + driverCount + ')'}">Drivers</a>
+    <a class="admin-tab" th:href="@{/admin(tab='bookings')}" th:classappend="${tab == 'bookings'} ? 'active'" th:text="${'Bookings (' + bookingCount + ')'}">Bookings</a>
+    <a class="admin-tab" th:href="@{/admin(tab='payments')}" th:classappend="${tab == 'payments'} ? 'active'" th:text="${'Payments (' + paymentCount + ')'}">Payments</a>
+    <a class="admin-tab" th:href="@{/admin(tab='trips')}" th:classappend="${tab == 'trips'} ? 'active'" th:text="${'Trips (' + tripCount + ')'}">Trips</a>
+    <a class="admin-tab" th:href="@{/admin(tab='feedbacks')}" th:classappend="${tab == 'feedbacks'} ? 'active'" th:text="${'Reviews (' + feedbackCount + ')'}">Reviews</a>
+  </div>
+
+  <!-- ================= OVERVIEW TAB (CLEAN, NO EUREKA / BACKEND PANEL) ================= -->
+  <div th:if="${tab == 'overview'}">
+    <div class="stats-strip" style="margin-top:0; margin-bottom:24px;">
+      <a class="stat-tile" th:href="@{/admin(tab='customers')}"><div class="num" th:text="${customerCount}">0</div><div class="lbl">Customers</div></a>
+      <a class="stat-tile" th:href="@{/admin(tab='vehicles')}"><div class="num" th:text="${vehicleCount}">0</div><div class="lbl">Vehicles</div></a>
+      <a class="stat-tile" th:href="@{/admin(tab='drivers')}"><div class="num" th:text="${driverCount}">0</div><div class="lbl">Drivers</div></a>
+      <a class="stat-tile" th:href="@{/admin(tab='payments')}"><div class="num">₹<span th:text="${#numbers.formatInteger(totalRevenue, 1, 'COMMA')}">0</span></div><div class="lbl">Paid Revenue</div></a>
+    </div>
+
+    <div class="grid-3">
+      <a class="feature-card" th:href="@{/admin(tab='bookings')}">
+        <div class="step-badge" th:text="${bookingCount}">0</div>
+        <h3>Manage Bookings</h3>
+        <p>Create, edit, update status, or remove customer vehicle reservations.</p>
+      </a>
+      <a class="feature-card" th:href="@{/admin(tab='payments')}">
+        <div class="step-badge" th:text="${paymentCount}">0</div>
+        <h3>Manage Payments</h3>
+        <p>Record transactions and update payment status (PAID, PENDING, FAILED).</p>
+      </a>
+      <a class="feature-card" th:href="@{/admin(tab='trips')}">
+        <div class="step-badge" th:text="${tripCount}">0</div>
+        <h3>Manage Trips</h3>
+        <p>Schedule routes and assign available vehicles and drivers.</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOMERS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'customers'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Customer ' + ${customerForm.id} : 'Add Customer'">Add Customer</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/customers/save}" method="post">
+          <input type="hidden" name="id" th:value="${customerForm.id}">
+          <div class="form-group"><label>Name</label><input class="form-control" name="name" th:value="${customerForm.name}" required></div>
+          <div class="form-group"><label>Email</label><input type="email" class="form-control" name="email" th:value="${customerForm.email}" required></div>
+          <div class="form-group"><label>Mobile (digits)</label><input type="number" min="1" max="2147483647" class="form-control" name="mobile" th:value="${customerForm.mobile > 0 ? customerForm.mobile : ''}" required></div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Add'">Add</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='customers')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>Customers</h3>
+        <form th:action="@{/admin}" method="get" style="display:flex; gap:8px;">
+          <input type="hidden" name="tab" value="customers">
+          <input class="search-input" name="q" th:value="${q}" placeholder="Search...">
+          <button type="submit" class="btn btn-ghost btn-sm">Go</button>
+        </form>
+      </div>
+      <div class="table-wrap" th:if="${!customers.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="c : ${customers}">
+              <td><span class="id-tag" th:text="${c.id}">1</span></td>
+              <td><strong th:text="${c.name}">Name</strong></td>
+              <td th:text="${c.email}">Email</td>
+              <td th:text="${c.mobile}">Mobile</td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='customers',editId=${c.id})}">Edit</a>
+                <form th:action="@{/admin/customers/delete/{id}(id=${c.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${customers.isEmpty()}">No customers found.</div>
+    </div>
+  </div>
+
+  <!-- ================= VEHICLES TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'vehicles'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Vehicle ' + ${vehicleForm.id} : 'Add Vehicle'">Add Vehicle</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/vehicles/save}" method="post">
+          <input type="hidden" name="id" th:value="${vehicleForm.id}">
+          <div class="form-group"><label>Vehicle Name / Brand</label><input class="form-control" name="vehiclename" th:value="${vehicleForm.vehiclename}" placeholder="e.g., Honda City" required></div>
+          <div class="form-group"><label>Model</label><input class="form-control" name="model" th:value="${vehicleForm.model}" placeholder="e.g., ZX 2025" required></div>
+          <div class="form-group"><label>Type</label>
+            <select class="form-control" name="type" required>
+              <option value="">Select type...</option>
+              <option value="Sedan" th:selected="${vehicleForm.type == 'Sedan'}">Sedan</option>
+              <option value="SUV" th:selected="${vehicleForm.type == 'SUV'}">SUV</option>
+              <option value="Micro SUV" th:selected="${vehicleForm.type == 'Micro SUV'}">Micro SUV</option>
+              <option value="Hatchback" th:selected="${vehicleForm.type == 'Hatchback'}">Hatchback</option>
+              <option value="Luxury" th:selected="${vehicleForm.type == 'Luxury'}">Luxury</option>
+              <option value="Van" th:selected="${vehicleForm.type == 'Van'}">Van</option>
+              <option value="Truck" th:selected="${vehicleForm.type == 'Truck'}">Truck</option>
+              <option value="Two Wheeler" th:selected="${vehicleForm.type == 'Two Wheeler'}">Two Wheeler</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Daily Fee (₹)</label><input type="number" min="1" class="form-control" name="dailyfee" th:value="${vehicleForm.dailyfee > 0 ? vehicleForm.dailyfee : ''}" required></div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Add'">Add</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='vehicles')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Vehicles</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="vehicles"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!vehicles.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Vehicle</th><th>Type</th><th>Daily Fee</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="v : ${vehicles}">
+              <td><span class="id-tag" th:text="${v.id}">1</span></td>
+              <td><strong th:text="${v.vehiclename}">Name</strong><span class="sub-txt" th:text="${v.model}">Model</span></td>
+              <td><span class="badge badge-info" th:text="${v.type}">SUV</span></td>
+              <td><strong th:text="'₹' + ${#numbers.formatInteger(v.dailyfee, 1, 'COMMA')}">₹1,500</strong></td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='vehicles',editId=${v.id})}">Edit</a>
+                <form th:action="@{/admin/vehicles/delete/{id}(id=${v.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${vehicles.isEmpty()}">No vehicles found.</div>
+    </div>
+  </div>
+
+  <!-- ================= DRIVERS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'drivers'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Driver ' + ${driverForm.id} : 'Register Driver'">Register Driver</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/drivers/save}" method="post">
+          <input type="hidden" name="id" th:value="${driverForm.id}">
+          <div class="form-group"><label>Name</label><input class="form-control" name="name" th:value="${driverForm.name}" required></div>
+          <div class="form-group"><label>Email</label><input type="email" class="form-control" name="email" th:value="${driverForm.email}" required></div>
+          <div class="form-group"><label>License Number (digits)</label><input type="number" min="1" max="2147483647" class="form-control" name="licensenumber" th:value="${driverForm.licensenumber > 0 ? driverForm.licensenumber : ''}" placeholder="5556678" required></div>
+          <div class="form-group"><label>Specialization</label><input class="form-control" name="specialization" th:value="${driverForm.specialization}" placeholder="Heavy Vehicle / SUV" required></div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Add'">Add</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='drivers')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Drivers</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="drivers"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!drivers.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Driver</th><th>License</th><th>Specialization</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="d : ${drivers}">
+              <td><span class="id-tag" th:text="${d.id}">1</span></td>
+              <td><strong th:text="${d.name}">Name</strong><span class="sub-txt" th:text="${d.email}">Email</span></td>
+              <td><code th:text="${d.licensenumber}" style="color:#fbbf24;">LIC</code></td>
+              <td><span class="badge badge-info" th:text="${d.specialization}">Spec</span></td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='drivers',editId=${d.id})}">Edit</a>
+                <form th:action="@{/admin/drivers/delete/{id}(id=${d.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${drivers.isEmpty()}">No drivers found.</div>
+    </div>
+  </div>
+
+  <!-- ================= BOOKINGS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'bookings'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Booking ' + ${bookingForm.id} : 'Create Booking'">Create Booking</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/bookings/save}" method="post">
+          <input type="hidden" name="id" th:value="${bookingForm.id}">
+          <div class="form-group"><label>Customer</label>
+            <select class="form-control" name="customerId" required>
+              <option value="">Select customer...</option>
+              <option th:each="c : ${allCustomers}" th:value="${c.id}"
+                      th:selected="${c.id == bookingForm.customerId}"
+                      th:text="${c.id + ' — ' + c.name}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Vehicle</label>
+            <select class="form-control" name="vehicleId" required>
+              <option value="">Select vehicle...</option>
+              <option th:each="v : ${allVehicles}" th:value="${v.id}"
+                      th:selected="${v.id == bookingForm.vehicleId}"
+                      th:text="${v.id + ' — ' + v.vehiclename + ' ' + v.model}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Date</label><input type="date" class="form-control" name="bookingDate" th:value="${bookingForm.bookingDate}" required></div>
+          <div class="form-group"><label>Duration (Days)</label><input type="number" min="1" class="form-control" name="durationDays" th:value="${bookingForm.durationDays}" required></div>
+          <div class="form-group"><label>Status</label>
+            <select class="form-control" name="status">
+              <option value="CONFIRMED" th:selected="${bookingForm.status == 'CONFIRMED'}">CONFIRMED</option>
+              <option value="PENDING" th:selected="${bookingForm.status == 'PENDING' or bookingForm.status == 'pending'}">PENDING</option>
+              <option value="COMPLETED" th:selected="${bookingForm.status == 'COMPLETED'}">COMPLETED</option>
+              <option value="CANCELLED" th:selected="${bookingForm.status == 'CANCELLED'}">CANCELLED</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Create'">Create</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='bookings')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Bookings</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="bookings"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!bookings.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Days</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="b : ${bookings}">
+              <td><span class="id-tag" th:text="${b.id}">1</span></td>
+              <td th:text="${customerMap[b.customerId] != null ? customerMap[b.customerId].name : 'Customer ' + b.customerId}">C</td>
+              <td th:text="${vehicleMap[b.vehicleId] != null ? vehicleMap[b.vehicleId].vehiclename : 'Vehicle ' + b.vehicleId}">V</td>
+              <td th:text="${b.bookingDate}">Date</td>
+              <td th:text="${b.durationDays}">2</td>
+              <td><span class="badge" th:classappend="${#strings.containsIgnoreCase(b.status, 'confirm') or #strings.containsIgnoreCase(b.status, 'complete')} ? 'badge-success' : 'badge-warning'" th:text="${b.status}">S</span></td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='bookings',editId=${b.id})}">Edit</a>
+                <form th:action="@{/admin/bookings/delete/{id}(id=${b.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${bookings.isEmpty()}">No bookings found.</div>
+    </div>
+  </div>
+
+  <!-- ================= PAYMENTS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'payments'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Payment ' + ${paymentForm.id} : 'Record Payment'">Record Payment</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/payments/save}" method="post">
+          <input type="hidden" name="id" th:value="${paymentForm.id}">
+          <div class="form-group"><label>Booking</label>
+            <select class="form-control" name="bookingId" required>
+              <option value="">Select booking...</option>
+              <option th:each="b : ${allBookings}" th:value="${b.id}"
+                      th:selected="${b.id == paymentForm.bookingId}"
+                      th:text="${'Booking ' + b.id + ' (Customer ' + b.customerId + ')'}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Customer</label>
+            <select class="form-control" name="customerId" required>
+              <option value="">Select customer...</option>
+              <option th:each="c : ${allCustomers}" th:value="${c.id}"
+                      th:selected="${c.id == paymentForm.customerId}"
+                      th:text="${c.id + ' — ' + c.name}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Amount (₹)</label><input type="number" min="1" class="form-control" name="amount" th:value="${paymentForm.amount > 0 ? paymentForm.amount : ''}" required></div>
+          <div class="form-group"><label>Date</label><input type="date" class="form-control" name="paymentDate" th:value="${paymentForm.paymentDate}" required></div>
+          <div class="form-group"><label>Status</label>
+            <select class="form-control" name="status">
+              <option value="PAID" th:selected="${paymentForm.status == 'PAID'}">PAID</option>
+              <option value="PENDING" th:selected="${paymentForm.status == 'PENDING' or paymentForm.status == 'payment pending'}">PENDING</option>
+              <option value="FAILED" th:selected="${paymentForm.status == 'FAILED'}">FAILED</option>
+              <option value="REFUNDED" th:selected="${paymentForm.status == 'REFUNDED'}">REFUNDED</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Record'">Record</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='payments')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Payments</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="payments"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!payments.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>Booking</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${payments}">
+              <td><span class="id-tag" th:text="${p.id}">1</span></td>
+              <td th:text="${customerMap[p.customerId] != null ? customerMap[p.customerId].name : 'Customer ' + p.customerId}">C</td>
+              <td th:text="${p.bookingId}">1</td>
+              <td><strong th:text="'₹' + ${#numbers.formatInteger(p.amount, 1, 'COMMA')}">₹0</strong></td>
+              <td>
+                <form th:action="@{/admin/payments/{id}/status(id=${p.id})}" method="post" style="display:flex; gap:5px;">
+                  <select name="status" class="form-control" style="padding:4px 8px; font-size:12px; width:auto;">
+                    <option value="PAID" th:selected="${#strings.equalsIgnoreCase(p.status, 'PAID')}">PAID</option>
+                    <option value="PENDING" th:selected="${#strings.containsIgnoreCase(p.status, 'pending')}">PENDING</option>
+                    <option value="FAILED" th:selected="${#strings.equalsIgnoreCase(p.status, 'FAILED')}">FAILED</option>
+                    <option value="REFUNDED" th:selected="${#strings.equalsIgnoreCase(p.status, 'REFUNDED')}">REFUNDED</option>
+                  </select>
+                  <button class="btn btn-ghost btn-sm" type="submit">Set</button>
+                </form>
+              </td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='payments',editId=${p.id})}">Edit</a>
+                <form th:action="@{/admin/payments/delete/{id}(id=${p.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${payments.isEmpty()}">No payments found.</div>
+    </div>
+  </div>
+
+  <!-- ================= TRIPS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'trips'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Trip ' + ${tripForm.id} : 'Schedule Trip'">Schedule Trip</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/trips/save}" method="post">
+          <input type="hidden" name="id" th:value="${tripForm.id}">
+          <div class="form-group"><label>Title</label><input class="form-control" name="title" th:value="${tripForm.title}" placeholder="Indore - Ujjain Express" required></div>
+          <div class="form-group"><label>Route Details</label><textarea class="form-control" name="routeDetails" th:text="${tripForm.routeDetails}" required></textarea></div>
+          <div class="form-group"><label>Vehicle</label>
+            <select class="form-control" name="vehicleId" required>
+              <option value="">Select vehicle...</option>
+              <option th:each="v : ${allVehicles}" th:value="${v.id}"
+                      th:selected="${v.id == tripForm.vehicleId}"
+                      th:text="${v.id + ' — ' + v.vehiclename}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Driver</label>
+            <select class="form-control" name="driverId" required>
+              <option value="">Select driver...</option>
+              <option th:each="d : ${allDrivers}" th:value="${d.id}"
+                      th:selected="${d.id == tripForm.driverId}"
+                      th:text="${d.id + ' — ' + d.name}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Due Date</label><input type="date" class="form-control" name="dueDate" th:value="${tripForm.dueDate}" required></div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Schedule'">Schedule</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='trips')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Trips</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="trips"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!trips.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Trip &amp; Route</th><th>Vehicle</th><th>Driver</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${trips}">
+              <td><span class="id-tag" th:text="${t.id}">1</span></td>
+              <td><strong th:text="${t.title}">T</strong><span class="sub-txt" th:text="${t.routeDetails}">R</span></td>
+              <td th:text="${vehicleMap[t.vehicleId] != null ? vehicleMap[t.vehicleId].vehiclename : 'Vehicle ' + t.vehicleId}">V</td>
+              <td th:text="${driverMap[t.driverId] != null ? driverMap[t.driverId].name : 'Driver ' + t.driverId}">D</td>
+              <td th:text="${t.dueDate}">Date</td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='trips',editId=${t.id})}">Edit</a>
+                <form th:action="@{/admin/trips/delete/{id}(id=${t.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${trips.isEmpty()}">No trips found.</div>
+    </div>
+  </div>
+
+  <!-- ================= FEEDBACKS TAB ================= -->
+  <div class="admin-grid" th:if="${tab == 'feedbacks'}">
+    <div class="card">
+      <div class="card-head"><h3 th:text="${editMode} ? 'Edit Review ' + ${feedbackForm.id} : 'Add Review'">Add Review</h3></div>
+      <div class="card-body">
+        <form th:action="@{/admin/feedbacks/save}" method="post">
+          <input type="hidden" name="id" th:value="${feedbackForm.id}">
+          <div class="form-group"><label>Booking</label>
+            <select class="form-control" name="bookingId" required>
+              <option value="">Select booking...</option>
+              <option th:each="b : ${allBookings}" th:value="${b.id}"
+                      th:selected="${b.id == feedbackForm.bookingId}"
+                      th:text="${'Booking ' + b.id + ' (Customer ' + b.customerId + ')'}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Customer</label>
+            <select class="form-control" name="customerId" required>
+              <option value="">Select customer...</option>
+              <option th:each="c : ${allCustomers}" th:value="${c.id}"
+                      th:selected="${c.id == feedbackForm.customerId}"
+                      th:text="${c.id + ' — ' + c.name}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Trip</label>
+            <select class="form-control" name="tripId" required>
+              <option value="">Select trip...</option>
+              <option th:each="t : ${allTrips}" th:value="${t.id}"
+                      th:selected="${t.id == feedbackForm.tripId}"
+                      th:text="${t.id + ' — ' + t.title}"></option>
+            </select>
+          </div>
+          <div class="form-group"><label>Rating (1–5)</label><input type="number" min="1" max="5" class="form-control" name="ratingScores" th:value="${feedbackForm.ratingScores}" required></div>
+          <div class="form-group"><label>Comments</label><textarea class="form-control" name="comments" th:text="${feedbackForm.comments}" required></textarea></div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-rect" th:text="${editMode} ? 'Update' : 'Add'">Add</button>
+            <a th:if="${editMode}" class="btn btn-ghost btn-rect" th:href="@{/admin(tab='feedbacks')}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Reviews</h3><form th:action="@{/admin}" method="get" style="display:flex; gap:8px;"><input type="hidden" name="tab" value="feedbacks"><input class="search-input" name="q" th:value="${q}" placeholder="Search..."><button type="submit" class="btn btn-ghost btn-sm">Go</button></form></div>
+      <div class="table-wrap" th:if="${!feedbacks.isEmpty()}">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>Rating</th><th>Comments</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="f : ${feedbacks}">
+              <td><span class="id-tag" th:text="${f.id}">1</span></td>
+              <td th:text="${customerMap[f.customerId] != null ? customerMap[f.customerId].name : 'Customer ' + f.customerId}">C</td>
+              <td>
+                <span class="stars" th:if="${f.ratingScores >= 1 and f.ratingScores <= 5}"
+                      th:text="${#strings.repeat('★', f.ratingScores) + #strings.repeat('☆', 5 - f.ratingScores)}">★★★★★</span>
+                <span class="badge badge-warning" th:if="${f.ratingScores < 1 or f.ratingScores > 5}" th:text="${f.ratingScores}">old</span>
+              </td>
+              <td th:text="${f.comments}">Good</td>
+              <td><div class="actions-cell">
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='feedbacks',editId=${f.id})}">Edit</a>
+                <form th:action="@{/admin/feedbacks/delete/{id}(id=${f.id})}" method="post"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${feedbacks.isEmpty()}">No reviews found.</div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

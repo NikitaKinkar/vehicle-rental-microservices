@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Customer Reviews &amp; Ratings</h1>
+    <p>Verified trip experiences shared by VehicleRental riders.</p>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <div class="checkout-grid">
+    <div>
+      <div class="card">
+        <div class="card-body" style="display:grid; grid-template-columns:160px 1fr; gap:28px; align-items:center;">
+          <div style="text-align:center;">
+            <div style="font-size:46px; font-weight:800; line-height:1; color:#fff;" th:text="${avgRating}">0.0</div>
+            <div class="stars" style="margin:8px 0;">★★★★★</div>
+            <div style="font-size:12.5px; color:#8492a6;" th:text="${totalReviews + ' review(s)'}">0 reviews</div>
+          </div>
+          <div>
+            <div class="rating-bar-row" th:each="entry : ${starCounts}">
+              <span th:text="${entry.key + ' ★'}">5 ★</span>
+              <div class="rating-track">
+                <div class="rating-fill"
+                     th:style="'width:' + (${totalReviews > 0 ? (entry.value * 100 / totalReviews) : 0}) + '%'"></div>
+              </div>
+              <span th:text="${entry.value}" style="text-align:right;">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;" th:if="${!reviews.isEmpty()}">
+        <div class="review-card" th:each="r : ${reviews}">
+          <div class="review-head">
+            <div class="review-author">
+              <span class="avatar avatar-lg"
+                    th:text="${customerMap[r.customerId] != null ? #strings.substring(customerMap[r.customerId].name, 0, 1) : 'C'}">C</span>
+              <div>
+                <strong th:text="${customerMap[r.customerId] != null ? customerMap[r.customerId].name : 'Customer ' + r.customerId}">Customer</strong>
+                <span th:text="${(tripMap[r.tripId] != null ? tripMap[r.tripId].title : 'Trip ' + r.tripId) + ' · ' + r.feedbackDate}">Trip</span>
+              </div>
+            </div>
+            <span class="stars" th:text="${#strings.repeat('★', r.ratingScores) + #strings.repeat('☆', 5 - r.ratingScores)}">★★★★★</span>
+          </div>
+          <p style="color:#cbd5e1;" th:text="${r.comments}">Great ride!</p>
+        </div>
+      </div>
+
+      <div class="card" th:if="${reviews.isEmpty()}">
+        <div class="empty-state">
+          <h3>No reviews yet</h3>
+          <p>Be the first to share your experience using the form.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="position:sticky; top:96px;">
+      <div class="card-head">
+        <h2>Write a Review</h2>
+      </div>
+      <div class="card-body">
+        <form th:action="@{/reviews}" method="post">
+          <div class="form-group">
+            <label for="fbBookingId">Booking</label>
+            <select id="fbBookingId" name="bookingId" class="form-control" required>
+              <option value="">Select booking...</option>
+              <option th:each="b : ${bookings}" th:value="${b.id}"
+                      th:text="${'Booking ' + b.id + (customerMap[b.customerId] != null ? ' — ' + customerMap[b.customerId].name : '')}">Booking</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fbCustomerId">Customer</label>
+            <select id="fbCustomerId" name="customerId" class="form-control" required>
+              <option value="">Select customer...</option>
+              <option th:each="c : ${customers}" th:value="${c.id}"
+                      th:selected="${c.id == feedbackForm.customerId}"
+                      th:text="${c.name}">Customer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tripId">Trip</label>
+            <select id="tripId" name="tripId" class="form-control" required>
+              <option value="">Select trip...</option>
+              <option th:each="t : ${trips}" th:value="${t.id}"
+                      th:text="${t.title + ' (' + t.routeDetails + ')'}">Trip</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Rating</label>
+            <div class="star-picker">
+              <label th:each="s : ${#numbers.sequence(1,5)}">
+                <input type="radio" name="ratingScores" th:value="${s}" th:checked="${s == 5}" required>
+                <span th:text="${s + '★'}">5★</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="comments">Your Review</label>
+            <textarea id="comments" name="comments" class="form-control" placeholder="How was the vehicle and ride?" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Publish Review &rarr;</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

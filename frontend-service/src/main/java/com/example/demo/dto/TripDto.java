@@ -1,0 +1,28 @@
+package com.example.demo.dto;
+
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+public class TripDto {
+	private int id;
+	private String title;
+	private String routeDetails;
+	private int vehicleId;
+	private int driverId;
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+	private LocalDate dueDate;
+
+	public int getId() { return id; }
+	public void setId(int id) { this.id = id; }
+	public String getTitle() { return title; }
+	public void setTitle(String title) { this.title = title; }
+	public String getRouteDetails() { return routeDetails; }
+	public void setRouteDetails(String routeDetails) { this.routeDetails = routeDetails; }
+	public int getVehicleId() { return vehicleId; }
+	public void setVehicleId(int vehicleId) { this.vehicleId = vehicleId; }
+	public int getDriverId() { return driverId; }
+	public void setDriverId(int driverId) { this.driverId = driverId; }
+	public LocalDate getDueDate() { return dueDate; }
+	public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+}

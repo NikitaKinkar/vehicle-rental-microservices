@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<typeInfoHistroy>
+    <typeInfo handle="=customer-service/C:\/Users\/nikita kinkar\/.m2\/repository\/org\/springframework\/data\/spring-data-jpa\/4.2.0\/spring-data-jpa-4.2.0.jar=/maven.pomderived=/true=/=/maven.groupId=/org.springframework.data=/=/maven.artifactId=/spring-data-jpa=/=/maven.version=/4.2.0=/=/maven.scope=/compile=/=/maven.pomderived=/true=/&lt;org.springframework.data.jpa.repository(JpaRepository.class[JpaRepository" modifiers="1537" timestamp="1797010262652"/>
+    <typeInfo handle="=customer-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{CustomerService.java[CustomerService" modifiers="513" timestamp="1797531577283"/>
+    <typeInfo handle="=vehicle-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{VehicleService.java[VehicleService" modifiers="513" timestamp="1797568276789"/>
+    <typeInfo handle="=driver-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{DriverService.java[DriverService" modifiers="513" timestamp="1797571170129"/>
+    <typeInfo handle="=booking-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{BookingService.java[BookingService" modifiers="513" timestamp="1797581833613"/>
+    <typeInfo handle="=payment-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{PaymentService.java[PaymentService" modifiers="513" timestamp="1797615142494"/>
+    <typeInfo handle="=trip-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.dao{TripDao.java[TripDao" modifiers="513" timestamp="1797620812255"/>
+    <typeInfo handle="=trip-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{TripService.java[TripService" modifiers="513" timestamp="1797621397715"/>
+    <typeInfo handle="=vehicle-service/C:\/Users\/nikita kinkar\/.m2\/repository\/org\/springframework\/data\/spring-data-jpa\/4.2.1\/spring-data-jpa-4.2.1.jar=/maven.pomderived=/true=/=/maven.groupId=/org.springframework.data=/=/maven.artifactId=/spring-data-jpa=/=/maven.version=/4.2.1=/=/maven.scope=/compile=/=/maven.pomderived=/true=/&lt;org.springframework.data.jpa.repository(JpaRepository.class[JpaRepository" modifiers="1537" timestamp="1797567366755"/>
+    <typeInfo handle="=feedback-service/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.example.demo.service{FeedBackService.java[FeedBackService" modifiers="513" timestamp="1797660741930"/>
+</typeInfoHistroy>

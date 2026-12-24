@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="eyebrow"><span class="pulse"></span> Welcome, <span th:text="${currentUser.name}">Rider</span></div>
+      <h1>Drive Beyond <span class="gradient-text">Ordinary.</span></h1>
+      <p class="lead">
+        Browse available vehicles, reserve your next trip, manage payments, and rate your ride — all from one sleek dashboard.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" th:href="@{/book}">Book a Vehicle &rarr;</a>
+        <a class="btn btn-ghost btn-lg" th:href="@{/fleet}">Explore Fleet</a>
+        <a class="btn btn-ghost btn-lg" th:href="@{/checkout}">Make Payment</a>
+      </div>
+
+      <form class="search-bar" th:action="@{/book}" method="get">
+        <div class="search-field">
+          <label for="qVehicle">Pick a Vehicle</label>
+          <select id="qVehicle" name="vehicleId">
+            <option value="">Any Available Ride</option>
+            <option th:each="v : ${featuredVehicles}" th:value="${v.id}"
+                    th:text="${v.vehiclename + ' ' + v.model + ' (₹' + v.dailyfee + '/d)'}">Car</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="qDate">Pickup Date</label>
+          <input id="qDate" type="date" name="date">
+        </div>
+        <div class="search-field">
+          <label for="qDays">Duration (Days)</label>
+          <input id="qDays" type="number" name="days" min="1" value="2" placeholder="2">
+        </div>
+        <button type="submit" class="btn btn-primary btn-rect">Book Now</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="container">
+  <div class="stats-strip">
+    <a class="stat-tile" th:href="@{/fleet}">
+      <div class="num" th:text="${vehicleCount}">0</div>
+      <div class="lbl">Available Vehicles</div>
+    </a>
+    <a class="stat-tile" th:href="@{/admin(tab='bookings')}">
+      <div class="num" th:text="${bookingCount}">0</div>
+      <div class="lbl">Total Bookings</div>
+    </a>
+    <a class="stat-tile" th:href="@{/admin(tab='trips')}">
+      <div class="num" th:text="${tripCount}">0</div>
+      <div class="lbl">Scheduled Trips</div>
+    </a>
+    <a class="stat-tile" th:href="@{/reviews}">
+      <div class="num"><span th:text="${avgRating}">4.9</span> ★</div>
+      <div class="lbl">Customer Rating</div>
+    </a>
+  </div>
+</div>
+
+<!-- FEATURED FLEET -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured Fleet</h2>
+        <p>Hand-picked vehicles ready for your next drive.</p>
+      </div>
+      <a class="btn btn-ghost" th:href="@{/fleet}">View All Vehicles &rarr;</a>
+    </div>
+
+    <div class="fleet-grid" th:if="${!featuredVehicles.isEmpty()}">
+      <div class="car-card" th:each="v : ${featuredVehicles}">
+        <div class="car-visual"
+             th:classappend="${#strings.containsIgnoreCase(v.type, 'suv') ? 'type-suv' : (#strings.containsIgnoreCase(v.type, 'lux') ? 'type-luxury' : (#strings.containsIgnoreCase(v.type, 'truck') ? 'type-truck' : ''))}">
+          <span class="car-type-badge" th:text="${v.type}">SUV</span>
+          <span class="car-avail">Available</span>
+          <svg th:replace="~{fragments/layout :: carSvg}"></svg>
+        </div>
+        <div class="car-body">
+          <div class="car-title" th:text="${v.vehiclename}">Vehicle</div>
+          <div class="car-model" th:text="${v.model}">Model</div>
+          <div class="car-meta">
+            <span class="chip" th:text="${v.type}">SUV</span>
+            <span class="chip">AC &middot; Insured</span>
+          </div>
+          <div class="car-foot">
+            <div class="price">
+              <span class="amt" th:text="'₹' + ${#numbers.formatInteger(v.dailyfee, 1, 'COMMA')}">₹1,500</span>
+              <span class="unit"> / day</span>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/book(vehicleId=${v.id})}">Book Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" th:if="${featuredVehicles.isEmpty()}">
+      <div class="empty-state">
+        <h3>No vehicles added yet</h3>
+        <p>Add vehicles from Admin to show them here.</p>
+        <div style="margin-top:14px;">
+          <a class="btn btn-primary btn-sm" th:href="@{/admin(tab='vehicles')}">Add Vehicle</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK ACTIONS -->
+<section class="section" style="padding-top:10px;">
+  <div class="container">
+    <div class="grid-3">
+      <a class="feature-card" th:href="@{/book}">
+        <div class="step-badge">01</div>
+        <h3>Book a Vehicle</h3>
+        <p>Choose your ride, set rental days, and confirm your reservation instantly.</p>
+      </a>
+      <a class="feature-card" th:href="@{/checkout}">
+        <div class="step-badge">02</div>
+        <h3>Manage Payments</h3>
+        <p>Complete booking payments and track your paid and pending receipts.</p>
+      </a>
+      <a class="feature-card" th:href="@{/admin(tab='trips')}">
+        <div class="step-badge">03</div>
+        <h3>Trips &amp; Reviews</h3>
+        <p>View scheduled driver trips and share ratings for completed journeys.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT REVIEWS -->
+<section class="section" style="padding-top:10px;" th:if="${!recentReviews.isEmpty()}">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Latest Reviews</h2>
+        <p>What riders say about VehicleRental.</p>
+      </div>
+      <a class="btn btn-ghost" th:href="@{/reviews}">All Reviews &rarr;</a>
+    </div>
+    <div class="grid-3">
+      <div class="review-card" th:each="r : ${recentReviews}">
+        <div class="review-head">
+          <div class="review-author">
+            <span class="avatar avatar-lg"
+                  th:text="${customerMap[r.customerId] != null ? #strings.substring(customerMap[r.customerId].name, 0, 1) : 'C'}">C</span>
+            <div>
+              <strong th:text="${customerMap[r.customerId] != null ? customerMap[r.customerId].name : 'Customer ' + r.customerId}">Customer</strong>
+              <span th:text="${r.feedbackDate}">2026-12-21</span>
+            </div>
+          </div>
+          <span class="stars" th:text="${#strings.repeat('★', r.ratingScores) + #strings.repeat('☆', 5 - r.ratingScores)}">★★★★★</span>
+        </div>
+        <p style="color:#cbd5e1;" th:text="${r.comments}">Smooth ride.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

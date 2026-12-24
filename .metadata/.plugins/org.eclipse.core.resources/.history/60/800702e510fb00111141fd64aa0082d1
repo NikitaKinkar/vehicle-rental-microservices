@@ -1,0 +1,54 @@
+package com.example.demo.service.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.example.demo.dao.PaymentDao;
+import com.example.demo.model.Payment;
+import com.example.demo.service.PaymentService;
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+
+	private final PaymentDao paymentDao;
+	
+	public PaymentServiceImpl(PaymentDao paymentDao) {
+		super();
+		this.paymentDao = paymentDao;
+	}
+
+	@Override
+	public Payment createPayment(Payment payment) {
+		Payment pay = paymentDao.save(payment);
+		if(pay==null) {
+			throw new RuntimeException("payment not created");
+		}
+		return pay;
+	}
+
+	@Override
+	public Payment getPaymentById(int id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Payment updatePayment(Payment payment) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public int deletePayment(int id) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Payment> getAllPayment() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

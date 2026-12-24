@@ -1,0 +1,122 @@
+package com.example.demo.controller;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.client.DriverClient;
+import com.example.demo.client.VehicleClient;
+import com.example.demo.model.Trip;
+import com.example.demo.service.TripService;
+
+@RestController
+@RequestMapping("trip")
+public class TripController {
+
+	private final TripService tripService;
+	private final DriverClient driverClient;
+	private final VehicleClient vehicleClient;
+	
+	public TripController(TripService tripService, DriverClient driverClient, VehicleClient vehicleClient) {
+		super();
+		this.tripService = tripService;
+		this.driverClient = driverClient;
+		this.vehicleClient = vehicleClient;
+	}
+	
+	@PostMapping
+	public ResponseEntity<Trip> createTrip(@RequestParam("driverId") int driverId,
+			@RequestParam("vehicleId") int vehicleId,@RequestParam("title") String title,
+			@RequestParam("routeDetails") String routeDetails)
+	{
+		try {
+			driverClient.findDriverById(driverId);
+		}
+		catch(Exception e) {
+			return ResponseEntity.notFound().build();
+		}
+		try {
+			vehicleClient.findVehicleById(vehicleId);
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.notFound().build();
+		}
+		
+		Trip trip= new Trip();
+		trip.setDriverId(driverId);
+		trip.setVehicleId(vehicleId);
+		trip.setTitle(title);
+		trip.setRouteDetails(routeDetails);
+		trip.setDueDate(LocalDate.now());
+		
+		Trip trip1 = tripService.createTrip(trip);
+		return ResponseEntity.status(201).build();
+	}
+	
+	@GetMapping
+	public ResponseEntity<List<Trip>> getAllTrip()
+	{
+		List<Trip> trip = tripService.getAllTrip();
+		return ResponseEntity.ok(trip);
+	}
+	
+	@GetMapping("/{id}")
+	public ResponseEntity<Trip> getTripById(@PathVariable("id") int id)
+	{
+		Trip trip = tripService.getTripById(id);
+		if(trip==null)
+		{
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(trip);
+	}
+	
+	@PutMapping("/{id}")
+	public ResponseEntity<Trip> updateTrip(@PathVariable("id") int id,
+			@RequestBody Trip trip)
+	{
+		try {
+			driverClient.findDriverById(trip.getDriverId());
+		}
+		catch(Exception e) {
+			return ResponseEntity.notFound().build();
+		}
+		try {
+			vehicleClient.findVehicleById(trip.getVehicleId());
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.notFound().build();
+		}
+		trip.setId(id);
+		trip.setDueDate(LocalDate.now());
+		Trip trip1= tripService.updateTrip(trip);
+		if(trip1==null)
+		{
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(trip1);
+	}
+	
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Trip> deleteTrip(@PathVariable("id") int id)
+	{
+		int status= tripService.deleteTrip(id);
+		if(status==0)
+		{
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.noContent().build();
+	}
+}

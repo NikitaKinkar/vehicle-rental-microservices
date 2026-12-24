@@ -1,0 +1,51 @@
+package com.example.demo.service.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.example.demo.dao.VehicleDao;
+import com.example.demo.model.Vehicle;
+import com.example.demo.service.VehicleService;
+
+@Service
+public class VehicleServiceImpl implements VehicleService {
+
+	private final VehicleDao vehicleDao;
+	
+	public VehicleServiceImpl(VehicleDao vehicleDao) {
+		super();
+		this.vehicleDao = vehicleDao;
+	}
+
+	@Override
+	public Vehicle addVehicle(Vehicle vehicle) {
+		
+		return vehicleDao.save(vehicle);
+	}
+
+	@Override
+	public Vehicle getVehicleById(int id) {
+		
+		return vehicleDao.findById(id).orElse(null);
+	}
+
+	@Override
+	public Vehicle updateVehicle(Vehicle vehicle) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public int deleteVehicle(int id) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Vehicle> getAllVehicle() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

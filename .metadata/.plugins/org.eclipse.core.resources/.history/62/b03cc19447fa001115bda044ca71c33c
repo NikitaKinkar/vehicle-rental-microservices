@@ -1,0 +1,31 @@
+package com.example.demo.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.dao.CustomerDao;
+import com.example.demo.model.Customer;
+import com.example.demo.service.CustomerService;
+
+@RestController
+@RequestMapping("/customer")
+public class CustomerController {
+
+	private final CustomerService customerService;
+
+	public CustomerController(CustomerDao customerDao) {
+		super();
+		this.customerService = customerService;
+	}
+	
+	@PostMapping
+	public Customer addCustomer(@RequestBody Customer customer)
+	{
+      return customerService.save(customer);
+
+	}
+}

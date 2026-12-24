@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Vehicle — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Reserve Your Ride</h1>
+    <p>Choose your vehicle, pickup date, and rental duration.</p>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <form th:action="@{/book}" method="post" class="checkout-grid">
+    <!-- Left: Form -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Booking Details</h2>
+        <span class="badge badge-info">Instant Confirmation</span>
+      </div>
+      <div class="card-body">
+        <div class="form-group" th:if="${currentUser != null}">
+          <label>Booking As</label>
+          <div class="form-control" style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong th:text="${currentUser.name}">User</strong> &middot; <span th:text="${currentUser.email}" style="color:#8492a6;">email</span></span>
+            <span class="badge badge-success">Signed In</span>
+          </div>
+          <input type="hidden" name="customerId" th:value="${currentUser.id}">
+        </div>
+
+        <div class="form-group" th:if="${currentUser == null}">
+          <label for="bookCustomerId">Customer Account
+            <span style="font-weight:400; color:#8492a6;"> — or <a th:href="@{/register}" style="color:#f59e0b; font-weight:600;">Register</a></span>
+          </label>
+          <select id="bookCustomerId" name="customerId" class="form-control" required>
+            <option value="">Select your account...</option>
+            <option th:each="c : ${customers}" th:value="${c.id}"
+                    th:selected="${c.id == bookingForm.customerId}"
+                    th:text="${c.name + ' (' + c.email + ')'}">Customer</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="bookVehicleId">Select Vehicle</label>
+          <select id="bookVehicleId" name="vehicleId" class="form-control" required>
+            <option value="">Choose a vehicle...</option>
+            <option th:each="v : ${vehicles}" th:value="${v.id}"
+                    th:selected="${v.id == bookingForm.vehicleId}"
+                    th:text="${v.vehiclename + ' ' + v.model + ' — ' + v.type + ' (₹' + v.dailyfee + '/day)'}">Car</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookDate">Pickup Date</label>
+            <input id="bookDate" type="date" name="bookingDate" class="form-control" th:value="${bookingForm.bookingDate}" required>
+          </div>
+          <div class="form-group">
+            <label for="bookDurationDays">Rental Duration (Days)</label>
+            <input id="bookDurationDays" type="number" min="1" max="365" name="durationDays" class="form-control" th:value="${bookingForm.durationDays}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bookStatus">Reservation Status</label>
+          <select id="bookStatus" name="status" class="form-control">
+            <option value="CONFIRMED" th:selected="${bookingForm.status == 'CONFIRMED'}">Confirm Immediately</option>
+            <option value="PENDING" th:selected="${bookingForm.status == 'PENDING'}">Hold as Pending</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="card" style="position:sticky; top:96px;">
+      <div class="card-head">
+        <h2>Price Summary</h2>
+      </div>
+      <div class="card-body">
+        <div th:if="${selectedVehicle != null}">
+          <div class="summary-row">
+            <span>Vehicle</span>
+            <strong th:text="${selectedVehicle.vehiclename + ' ' + selectedVehicle.model}">Car</strong>
+          </div>
+          <div class="summary-row">
+            <span>Daily Rate</span>
+            <strong th:text="${'₹' + #numbers.formatInteger(selectedVehicle.dailyfee, 1, 'COMMA') + ' / day'}">₹1,500 / day</strong>
+          </div>
+          <div class="summary-row">
+            <span>Duration</span>
+            <strong th:text="${safeDays + ' day(s)'}">2 day(s)</strong>
+          </div>
+          <div class="summary-row">
+            <span>Taxes &amp; Insurance</span>
+            <strong style="color:#10b981;">Included</strong>
+          </div>
+          <div class="summary-total">
+            <span class="label">Estimated Total</span>
+            <span class="value" th:text="${'₹' + #numbers.formatInteger(estimatedTotal, 1, 'COMMA')}">₹3,000</span>
+          </div>
+        </div>
+        <div th:if="${selectedVehicle == null}">
+          <p style="color:#8492a6; font-size:13.5px; margin-bottom:10px;">
+            Choose a vehicle on the left or pick one from the <a th:href="@{/fleet}" style="color:#f59e0b; font-weight:600;">Fleet</a> page to preview pricing.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:22px;">
+          Confirm &amp; Proceed to Payment &rarr;
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

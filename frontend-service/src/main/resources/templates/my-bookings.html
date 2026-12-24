@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Trips &amp; Bookings — VehicleRental</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="page-hero">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;">
+    <div>
+      <h1>My Trips &amp; Bookings</h1>
+      <p>Track your reservations, payment receipts, and scheduled routes.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/book}">+ New Booking</a>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:64px;">
+  <div class="card" th:if="${currentUser == null}">
+    <div class="empty-state">
+      <h3>Sign in to view your bookings</h3>
+      <p>Sign in with your email and mobile number to see your personal rental history.</p>
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a class="btn btn-primary" th:href="@{/login}">Sign In</a>
+        <a class="btn btn-ghost" th:href="@{/register}">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${currentUser != null}">
+    <div class="card">
+      <div class="card-head">
+        <h2>My Bookings (<span th:text="${myBookings.size()}">0</span>)</h2>
+        <span class="badge badge-info" th:text="${currentUser.name}">User</span>
+      </div>
+      <div class="table-wrap" th:if="${!myBookings.isEmpty()}">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking</th>
+              <th>Vehicle</th>
+              <th>Pickup Date</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${myBookings}">
+              <td><span class="id-tag" th:text="${b.id}">1</span></td>
+              <td>
+                <strong th:text="${vehicleMap[b.vehicleId] != null ? vehicleMap[b.vehicleId].vehiclename + ' ' + vehicleMap[b.vehicleId].model : 'Vehicle ' + b.vehicleId}">Car</strong>
+                <span class="sub-txt" th:if="${vehicleMap[b.vehicleId] != null}" th:text="${vehicleMap[b.vehicleId].type}">SUV</span>
+              </td>
+              <td th:text="${b.bookingDate}">2026-12-22</td>
+              <td th:text="${b.durationDays} + ' day(s)'">2 day(s)</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${#strings.containsIgnoreCase(b.status, 'confirm') or #strings.containsIgnoreCase(b.status, 'complete')} ? 'badge-success' : 'badge-warning'"
+                      th:text="${b.status}">CONFIRMED</span>
+              </td>
+              <td>
+                <span class="badge badge-success" th:if="${paymentByBooking[b.id] != null and #strings.containsIgnoreCase(paymentByBooking[b.id].status, 'paid')}"
+                      th:text="${'PAID ₹' + paymentByBooking[b.id].amount}">PAID</span>
+                <span class="badge badge-warning" th:if="${paymentByBooking[b.id] != null and !#strings.containsIgnoreCase(paymentByBooking[b.id].status, 'paid')}"
+                      th:text="${paymentByBooking[b.id].status}">PENDING</span>
+                <span class="badge badge-danger" th:if="${paymentByBooking[b.id] == null}">UNPAID</span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <a class="btn btn-primary btn-sm" th:if="${paymentByBooking[b.id] == null}"
+                     th:href="@{/checkout(bookingId=${b.id})}">Pay Now</a>
+                  <a class="btn btn-ghost btn-sm" th:href="@{/reviews}">Rate Trip</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${myBookings.isEmpty()}">
+        <h3>No bookings yet</h3>
+        <p>Browse the fleet and book your first vehicle today.</p>
+        <div style="margin-top:14px;">
+          <a class="btn btn-primary btn-sm" th:href="@{/fleet}">Explore Fleet</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>My Payments (<span th:text="${myPayments.size()}">0</span>)</h2>
+      </div>
+      <div class="table-wrap" th:if="${!myPayments.isEmpty()}">
+        <table>
+          <thead>
+            <tr><th>Receipt</th><th>Booking</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${myPayments}">
+              <td><span class="id-tag" th:text="${p.id}">1</span></td>
+              <td th:text="'Booking ' + ${p.bookingId}">Booking 1</td>
+              <td><strong th:text="'₹' + ${#numbers.formatInteger(p.amount, 1, 'COMMA')}">₹3,000</strong></td>
+              <td th:text="${p.paymentDate}">2026-12-22</td>
+              <td><span class="badge" th:classappend="${#strings.containsIgnoreCase(p.status, 'paid')} ? 'badge-success' : 'badge-warning'" th:text="${p.status}">PAID</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${myPayments.isEmpty()}">No payment receipts yet.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Scheduled Trips (<span th:text="${trips.size()}">0</span>)</h2>
+      </div>
+      <div class="table-wrap" th:if="${!trips.isEmpty()}">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Trip &amp; Route</th><th>Vehicle</th><th>Driver</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="t : ${trips}">
+              <td><span class="id-tag" th:text="${t.id}">1</span></td>
+              <td><strong th:text="${t.title}">Trip</strong><span class="sub-txt" th:text="${t.routeDetails}">Route</span></td>
+              <td th:text="${vehicleMap[t.vehicleId] != null ? vehicleMap[t.vehicleId].vehiclename : 'Vehicle ' + t.vehicleId}">V</td>
+              <td th:text="${driverMap[t.driverId] != null ? driverMap[t.driverId].name : 'Driver ' + t.driverId}">D</td>
+              <td th:text="${t.dueDate}">Date</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" th:if="${trips.isEmpty()}">No trips scheduled yet.</div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
